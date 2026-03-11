@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Crystal Dash</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060709;--s1:#0b0d14;--s2:#0f1119;--s3:#13161f;
+  --border:#1e2233;--border2:#252a3d;
+  --accent:#5865f2;--accent2:#7b61ff;--accentg:linear-gradient(135deg,#5865f2,#7b61ff);
+  --green:#2ecc71;--red:#e74c3c;--yellow:#f39c12;
+  --text:#dde1f0;--muted:#4a5070;--muted2:#6b7399;
+  --glow:rgba(88,101,242,.2);--glowg:rgba(88,101,242,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--s1)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(88,101,242,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(88,101,242,.03) 1px,transparent 1px);
+  background-size:48px 48px}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(88,101,242,.08),transparent)}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 80% 60% at 50% 30%,rgba(88,101,242,.07),transparent)}
+.lc{background:var(--s1);border:1px solid var(--border);border-radius:24px;
+  padding:3rem 3.2rem;width:min(440px,94vw);
+  box-shadow:0 0 80px rgba(88,101,242,.15),0 0 0 1px var(--border);
+  display:flex;flex-direction:column;gap:1.8rem;animation:fadeUp .5s ease}
+.lc-brand{display:flex;align-items:center;gap:1rem}
+.lc-icon{width:50px;height:50px;border-radius:14px;background:var(--accentg);
+  display:flex;align-items:center;justify-content:center;font-size:1.5rem;
+  box-shadow:0 8px 24px rgba(88,101,242,.4)}
+.lc-brand h1{font-size:1.5rem;font-weight:800;letter-spacing:-.03em}
+.lc-brand h1 span{background:var(--accentg);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lc-sub{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);letter-spacing:.1em;margin-top:.15rem}
+.lc-divider{height:1px;background:var(--border)}
+.fl{display:flex;flex-direction:column;gap:.5rem}
+.fl label{font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2)}
+.fw{position:relative}
+input{width:100%;background:#0a0c14;border:1px solid var(--border);border-radius:12px;
+  padding:.9rem 1.1rem;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.88rem;
+  outline:none;transition:.2s}
+input[data-pw="1"]{-webkit-text-security:disc;letter-spacing:.1em}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+input::placeholder{color:var(--muted);letter-spacing:0;-webkit-text-security:none}
+.eye{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.3rem;transition:.2s}
+.eye:hover{color:var(--text)}
+.btn-login{width:100%;padding:1rem;background:var(--accentg);border:none;border-radius:12px;
+  color:#fff;font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.02em;
+  cursor:pointer;transition:.2s;box-shadow:0 4px 20px rgba(88,101,242,.35)}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(88,101,242,.5)}
+.btn-login:active{transform:none}
+.lerr{font-size:.78rem;color:var(--red);font-family:'JetBrains Mono',monospace;
+  text-align:center;display:none;padding:.6rem;background:rgba(231,76,60,.08);
+  border:1px solid rgba(231,76,60,.2);border-radius:8px}
+
+/* LAYOUT */
+#app{display:none;position:relative;z-index:1;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;
+  background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100}
+.sb-brand{padding:1.4rem 1.4rem 1rem;display:flex;align-items:center;gap:.8rem;border-bottom:1px solid var(--border)}
+.sb-icon{width:36px;height:36px;border-radius:10px;background:var(--accentg);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.sb-brand h2{font-size:1rem;font-weight:800;letter-spacing:-.02em}
+.sb-brand h2 span{background:var(--accentg);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sb-section{padding:.8rem .8rem .3rem;font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sb-nav{flex:1;overflow-y:auto;padding:.5rem .8rem}
+.nav-item{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;
+  border-radius:10px;cursor:pointer;transition:.15s;color:var(--muted2);
+  font-size:.88rem;font-weight:500;border:1px solid transparent}
+.nav-item:hover{background:var(--s3);color:var(--text)}
+.nav-item.active{background:rgba(88,101,242,.12);color:var(--text);border-color:rgba(88,101,242,.25)}
+.nav-item .ni{font-size:1rem;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:.62rem;background:var(--accent);color:#fff;padding:.15rem .45rem;border-radius:20px;font-weight:700}
+.sb-bot-card{margin:.8rem;background:var(--s3);border:1px solid var(--border);border-radius:12px;padding:.9rem 1rem}
+.sbc-status{display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem}
+.sbc-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.sbc-dot.on{background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s infinite}
+.sbc-dot.off{background:var(--red)}
+.sbc-name{font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbc-id{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted)}
+.sb-footer{padding:1rem;border-top:1px solid var(--border)}
+.btn-logout{width:100%;padding:.6rem;background:transparent;border:1px solid var(--border);
+  border-radius:8px;color:var(--muted2);font-family:'Outfit',sans-serif;font-size:.8rem;
+  cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+.main-wrap{margin-left:240px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{padding:1rem 1.8rem;border-bottom:1px solid var(--border);
+  background:rgba(6,7,9,.8);backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:90}
+.tb-title{font-size:1rem;font-weight:700}
+.tb-right{display:flex;align-items:center;gap:1rem}
+.upd-badge{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);
+  display:flex;align-items:center;gap:.5rem;background:var(--s2);padding:.35rem .7rem;border-radius:20px;border:1px solid var(--border)}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.pulse-dot.on{background:var(--green);box-shadow:0 0 5px var(--green);animation:pulse 2s infinite}
+.pulse-dot.err{background:var(--red);box-shadow:0 0 5px var(--red)}
+.btn-action{padding:.4rem .9rem;background:var(--s3);border:1px solid var(--border);
+  border-radius:8px;color:var(--muted2);font-family:'Outfit',sans-serif;
+  font-size:.78rem;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:.4rem}
+.btn-action:hover{border-color:var(--accent);color:var(--text)}
+
+/* PAGES */
+.page{display:none;padding:1.8rem;flex:1}
+.page.active{display:block}
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;flex-wrap:wrap;gap:.8rem}
+.sec-title{font-size:1.1rem;font-weight:700}
+.sec-sub{font-size:.78rem;color:var(--muted2);margin-top:.2rem}
+.card{background:var(--s2);border:1px solid var(--border);border-radius:16px;padding:1.4rem 1.5rem}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.4rem}
+.stat-card{background:var(--s2);border:1px solid var(--border);border-radius:14px;
+  padding:1.3rem 1.4rem;position:relative;overflow:hidden;transition:.2s}
+.stat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--glowg),transparent);pointer-events:none}
+.stat-card:hover{border-color:rgba(88,101,242,.3);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.sc-icon{position:absolute;right:1.1rem;top:1.1rem;font-size:1.3rem;opacity:.2}
+.sc-label{font-size:.63rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);margin-bottom:.5rem}
+.sc-val{font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:700;line-height:1}
+.sc-sub{font-size:.68rem;color:var(--muted);margin-top:.35rem;font-family:'JetBrains Mono',monospace}
+.badge{display:inline-flex;align-items:center;gap:.35rem;font-size:.72rem;
+  font-weight:600;padding:.3rem .7rem;border-radius:20px;font-family:'JetBrains Mono',monospace}
+.badge-on{background:rgba(46,204,113,.1);color:var(--green);border:1px solid rgba(46,204,113,.2)}
+.badge-off{background:rgba(231,76,60,.1);color:var(--red);border:1px solid rgba(231,76,60,.2)}
+.badge-unk{background:rgba(74,80,112,.15);color:var(--muted2);border:1px solid var(--border)}
+
+.gauge-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.4rem}
+.gauge-card{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1.5rem}
+.gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem}
+.gt{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2)}
+.gp{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700}
+.gtrack{width:100%;height:6px;background:var(--border);border-radius:99px;overflow:hidden}
+.gfill{height:100%;border-radius:99px;background:var(--accentg);transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.gfill.warn{background:linear-gradient(90deg,var(--yellow),#e67e22)}
+.gfill.danger{background:linear-gradient(90deg,var(--red),#c0392b)}
+
+.net-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.4rem}
+.net-card{background:var(--s2);border:1px solid var(--border);border-radius:14px;
+  padding:1.2rem 1.4rem;display:flex;align-items:center;gap:1rem}
+.nicon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.nicon.up{background:rgba(46,204,113,.1)}
+.nicon.dn{background:rgba(88,101,242,.1)}
+.nlabel{font-size:.63rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.2rem}
+.nval{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700}
+
+.guilds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+.guild-card{background:var(--s2);border:1px solid var(--border);border-radius:14px;
+  padding:1.2rem;display:flex;flex-direction:column;align-items:center;gap:.8rem;
+  text-align:center;transition:.2s;position:relative;overflow:hidden}
+.guild-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(88,101,242,.04),transparent);pointer-events:none}
+.guild-card:hover{border-color:rgba(88,101,242,.35);transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.guild-icon-wrap{width:64px;height:64px;border-radius:16px;border:2px solid var(--border);
+  background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:1.8rem;overflow:hidden;flex-shrink:0}
+.guild-icon-wrap img{width:100%;height:100%;object-fit:cover}
+.guild-name{font-size:.88rem;font-weight:700}
+.guild-id{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted)}
+
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem}
+.info-row{display:flex;flex-direction:column;gap:.3rem;padding:.9rem 1rem;background:var(--s3);border:1px solid var(--border);border-radius:10px}
+.ik{font-size:.6rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.iv{font-family:'JetBrains Mono',monospace;font-size:.82rem;word-break:break-all}
+
+.logs-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;
+  padding:1.1rem;height:340px;overflow-y:auto;
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;line-height:1.8;color:#6b7399;white-space:pre-wrap;word-break:break-all}
+
+.ctrl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.ctrl-card{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:1.4rem;display:flex;flex-direction:column;gap:1rem}
+.ctrl-icon{font-size:2rem}
+.ctrl-title{font-size:.95rem;font-weight:700}
+.ctrl-desc{font-size:.78rem;color:var(--muted2);line-height:1.5}
+.btn-ctrl{padding:.7rem 1.2rem;border-radius:10px;border:none;font-family:'Outfit',sans-serif;font-weight:600;font-size:.82rem;cursor:pointer;transition:.2s;width:100%}
+.btn-start{background:rgba(46,204,113,.12);color:var(--green);border:1px solid rgba(46,204,113,.2)}
+.btn-start:hover{background:rgba(46,204,113,.2)}
+.btn-stop{background:rgba(231,76,60,.1);color:var(--red);border:1px solid rgba(231,76,60,.2)}
+.btn-stop:hover{background:rgba(231,76,60,.18)}
+.btn-restart{background:rgba(243,156,18,.1);color:var(--yellow);border:1px solid rgba(243,156,18,.2)}
+.btn-restart:hover{background:rgba(243,156,18,.18)}
+.btn-refresh{background:rgba(88,101,242,.1);color:var(--accent2);border:1px solid rgba(88,101,242,.2)}
+.btn-refresh:hover{background:rgba(88,101,242,.18)}
+
+/* ═══════════════════════════════
+   FILES PAGE
+═══════════════════════════════ */
+.files-toolbar{display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.files-path{flex:1;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted2);
+  background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:.5rem .9rem;
+  min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.files-search{background:var(--s2);border:1px solid var(--border);border-radius:8px;
+  padding:.5rem .9rem;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.75rem;
+  outline:none;transition:.2s;width:180px}
+.files-search:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--glow)}
+.btn-file-action{padding:.45rem .85rem;border-radius:8px;font-family:'Outfit',sans-serif;font-size:.75rem;
+  font-weight:600;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:.4rem;border:none}
+.btn-fa-new{background:rgba(88,101,242,.15);color:var(--accent2);border:1px solid rgba(88,101,242,.25)!important}
+.btn-fa-new:hover{background:rgba(88,101,242,.25)}
+.btn-fa-upload{background:rgba(46,204,113,.12);color:var(--green);border:1px solid rgba(46,204,113,.2)!important}
+.btn-fa-upload:hover{background:rgba(46,204,113,.22)}
+.btn-fa-ref{background:var(--s3);color:var(--muted2);border:1px solid var(--border)!important}
+.btn-fa-ref:hover{border-color:var(--accent)!important;color:var(--text)}
+
+.files-container{display:flex;gap:1rem;height:calc(100vh - 220px);min-height:400px}
+.files-panel{background:var(--s2);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.files-panel.left{width:300px;flex-shrink:0}
+.files-panel.right{flex:1;min-width:0}
+
+.fp-header{padding:.8rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.fp-title{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2)}
+.fp-actions{display:flex;gap:.35rem}
+.fp-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem;padding:.3rem .4rem;border-radius:6px;transition:.15s;line-height:1}
+.fp-btn:hover{background:var(--s3);color:var(--text)}
+.fp-btn.danger:hover{color:var(--red)}
+
+.file-list{flex:1;overflow-y:auto;padding:.4rem}
+.file-item{display:flex;align-items:center;gap:.65rem;padding:.55rem .7rem;border-radius:8px;
+  cursor:pointer;transition:.15s;border:1px solid transparent;position:relative}
+.file-item:hover{background:var(--s3)}
+.file-item.selected{background:rgba(88,101,242,.1);border-color:rgba(88,101,242,.2)}
+.file-item.folder{color:var(--text)}
+.file-icon{font-size:1rem;flex-shrink:0;width:20px;text-align:center}
+.file-meta{flex:1;min-width:0}
+.file-name{font-size:.82rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-size{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);margin-top:.1rem}
+.file-opts{display:none;gap:.2rem;flex-shrink:0}
+.file-item:hover .file-opts{display:flex}
+.fo-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.8rem;padding:.25rem .3rem;
+  border-radius:5px;transition:.15s;line-height:1}
+.fo-btn:hover{background:var(--border);color:var(--text)}
+.fo-btn.del:hover{color:var(--red)}
+
+.editor-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.editor-tabs{display:flex;gap:.3rem;padding:.5rem .8rem;border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0}
+.editor-tabs::-webkit-scrollbar{height:3px}
+.etab{display:flex;align-items:center;gap:.5rem;padding:.4rem .8rem;border-radius:8px;
+  font-size:.75rem;cursor:pointer;transition:.15s;border:1px solid transparent;white-space:nowrap;
+  font-family:'JetBrains Mono',monospace;color:var(--muted2)}
+.etab:hover{background:var(--s3);color:var(--text)}
+.etab.active{background:rgba(88,101,242,.12);border-color:rgba(88,101,242,.25);color:var(--text)}
+.etab.modified::after{content:'●';color:var(--yellow);margin-left:.2rem;font-size:.6rem}
+.etab-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.7rem;padding:.1rem .2rem;border-radius:3px;line-height:1;transition:.15s}
+.etab-close:hover{color:var(--red);background:rgba(231,76,60,.15)}
+
+.editor-area{flex:1;position:relative;overflow:hidden}
+.code-editor{width:100%;height:100%;background:transparent;border:none;
+  font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text);
+  padding:1rem;resize:none;outline:none;line-height:1.7;tab-size:2;
+  white-space:pre;overflow-wrap:normal;overflow-x:auto;overflow-y:auto}
+.editor-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;color:var(--muted);gap:.8rem;text-align:center}
+.editor-empty .ee-icon{font-size:2.5rem;opacity:.3}
+.editor-empty p{font-family:'JetBrains Mono',monospace;font-size:.72rem}
+
+.editor-footer{display:flex;align-items:center;justify-content:space-between;
+  padding:.5rem 1rem;border-top:1px solid var(--border);flex-shrink:0;flex-wrap:wrap;gap:.5rem}
+.ef-info{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);display:flex;gap:1rem}
+.ef-actions{display:flex;gap:.5rem}
+.btn-save{padding:.4rem .9rem;background:var(--accentg);border:none;border-radius:7px;
+  color:#fff;font-family:'Outfit',sans-serif;font-weight:600;font-size:.75rem;cursor:pointer;transition:.2s}
+.btn-save:hover{opacity:.85;transform:translateY(-1px)}
+.btn-discard{padding:.4rem .9rem;background:transparent;border:1px solid var(--border);border-radius:7px;
+  color:var(--muted2);font-family:'Outfit',sans-serif;font-size:.75rem;cursor:pointer;transition:.2s}
+.btn-discard:hover{border-color:var(--red);color:var(--red)}
+
+/* Breadcrumb */
+.breadcrumb{display:flex;align-items:center;gap:.3rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);margin-bottom:.6rem;flex-wrap:wrap}
+.bc-sep{color:var(--border2)}
+.bc-item{cursor:pointer;transition:.15s;padding:.1rem .25rem;border-radius:4px}
+.bc-item:hover{color:var(--text);background:var(--s3)}
+.bc-item.last{color:var(--muted2);cursor:default}
+.bc-item.last:hover{background:transparent}
+
+/* Modal input */
+.modal-input{width:100%;background:#0a0c14;border:1px solid var(--border);border-radius:10px;
+  padding:.75rem 1rem;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.85rem;
+  outline:none;transition:.2s;margin-top:.3rem}
+.modal-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:3rem 1rem;color:var(--muted);text-align:center;gap:.8rem}
+.empty-state .ei{font-size:2.5rem}
+.empty-state p{font-family:'JetBrains Mono',monospace;font-size:.75rem}
+
+.toast{position:fixed;bottom:1.8rem;right:1.8rem;z-index:9999;
+  background:var(--s2);border:1px solid var(--border);border-radius:12px;
+  padding:.85rem 1.3rem;font-size:.82rem;font-family:'JetBrains Mono',monospace;
+  transform:translateY(80px);opacity:0;transition:.35s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;max-width:320px;display:flex;align-items:center;gap:.6rem}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{border-color:rgba(46,204,113,.35);color:var(--green)}
+.toast.err{border-color:rgba(231,76,60,.35);color:var(--red)}
+.toast.warn{border-color:rgba(243,156,18,.35);color:var(--yellow)}
+.toast.info{border-color:rgba(88,101,242,.35);color:var(--accent2)}
+
+.modal-bg{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.7);
+  backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--border);border-radius:18px;
+  padding:2rem;width:min(480px,94vw);display:flex;flex-direction:column;gap:1.3rem;animation:fadeUp .3s ease}
+.modal h3{font-size:1rem;font-weight:700}
+.modal p{font-size:.84rem;color:var(--muted2);line-height:1.6}
+.modal-actions{display:flex;gap:.7rem;justify-content:flex-end}
+.btn-modal-cancel{padding:.6rem 1.2rem;background:transparent;border:1px solid var(--border);
+  border-radius:8px;color:var(--muted2);font-family:'Outfit',sans-serif;font-size:.82rem;cursor:pointer}
+.btn-modal-confirm{padding:.6rem 1.2rem;background:var(--red);border:none;
+  border-radius:8px;color:#fff;font-family:'Outfit',sans-serif;font-weight:600;font-size:.82rem;cursor:pointer}
+.btn-modal-ok{padding:.6rem 1.2rem;background:var(--accentg);border:none;
+  border-radius:8px;color:#fff;font-family:'Outfit',sans-serif;font-weight:600;font-size:.82rem;cursor:pointer}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin .8s linear infinite;display:inline-block}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .main-wrap{margin-left:0}
+  .gauge-row,.net-grid{grid-template-columns:1fr}
+  .files-container{flex-direction:column;height:auto}
+  .files-panel.left{width:100%;height:280px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="lc">
+    <div class="lc-brand">
+      <div class="lc-icon">⚡</div>
+      <div>
+        <h1>Crystal <span>Dash</span></h1>
+        <div class="lc-sub">// BOT CONTROL PANEL v2.0</div>
+      </div>
+    </div>
+    <div class="lc-divider"></div>
+    <div class="fl">
+      <label>Senha de acesso</label>
+      <div class="fw">
+        <input id="pw" data-pw="1"
+               autocomplete="off" autocorrect="off" autocapitalize="off"
+               spellcheck="false" placeholder="Digite sua senha..."
+               onkeydown="if(event.key==='Enter')doLogin()"/>
+        <button class="eye" onclick="toggleEye()" id="eye-btn">👁</button>
+      </div>
+    </div>
+    <div class="lerr" id="lerr">⚠️ Senha incorreta. Acesso negado.</div>
+    <button class="btn-login" onclick="doLogin()">Acessar painel →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-icon">⚡</div>
+      <div><h2>Crystal <span>Dash</span></h2></div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Monitor</div>
+      <div class="nav-item active" onclick="goPage('overview')"><span class="ni">📊</span> Visão Geral</div>
+      <div class="nav-item" onclick="goPage('guilds')"><span class="ni">🌐</span> Servidores <span class="nav-badge" id="guild-count">—</span></div>
+      <div class="nav-item" onclick="goPage('logs')"><span class="ni">📄</span> Logs</div>
+      <div class="sb-section" style="margin-top:.5rem">Gerenciar</div>
+      <div class="nav-item" onclick="goPage('controls')"><span class="ni">🎛️</span> Controles</div>
+      <div class="nav-item" onclick="goPage('files')"><span class="ni">📁</span> Arquivos</div>
+      <div class="nav-item" onclick="goPage('info')"><span class="ni">ℹ️</span> Informações</div>
+    </div>
+    <div class="sb-bot-card">
+      <div class="sbc-status">
+        <div class="sbc-dot" id="sb-dot"></div>
+        <div class="sbc-name" id="sb-name">Conectando...</div>
+      </div>
+      <div class="sbc-id">ID: 1473511569970303108</div>
+    </div>
+    <div class="sb-footer">
+      <button class="btn-logout" onclick="logout()">🚪 Sair do painel</button>
+    </div>
+  </div>
+
+  <div class="main-wrap">
+    <div class="topbar">
+      <div class="tb-title" id="tb-title">📊 Visão Geral</div>
+      <div class="tb-right">
+        <div class="upd-badge">
+          <div class="pulse-dot" id="pulse"></div>
+          <span id="last-upd">aguardando...</span>
+        </div>
+        <button class="btn-action" onclick="fetchAll()">🔄 Atualizar</button>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="card" style="margin-bottom:1.4rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div style="width:50px;height:50px;border-radius:13px;background:var(--accentg);display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 6px 20px rgba(88,101,242,.4)">🤖</div>
+          <div>
+            <div style="font-size:1rem;font-weight:700" id="bot-name-header">Bot Dashboard</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);margin-top:.2rem">ID: 1473511569970303108</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap">
+          <div id="header-status"><span class="badge badge-unk">● Conectando...</span></div>
+          <button class="btn-action" onclick="connectBot()" id="btn-connect" style="border-color:rgba(88,101,242,.4);color:var(--accent2);font-weight:700">🔌 Reconectar</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="sc-icon">🤖</div><div class="sc-label">Status</div><div class="sc-val" id="s-status"><span class="badge badge-unk">—</span></div></div>
+        <div class="stat-card"><div class="sc-icon">⚙️</div><div class="sc-label">CPU</div><div class="sc-val" id="s-cpu">—</div><div class="sc-sub">utilização atual</div></div>
+        <div class="stat-card"><div class="sc-icon">💾</div><div class="sc-label">Memória</div><div class="sc-val" id="s-mem">—</div><div class="sc-sub" id="s-mem-sub">de — disponível</div></div>
+        <div class="stat-card"><div class="sc-icon">💿</div><div class="sc-label">Armazenamento</div><div class="sc-val" id="s-ssd">—</div><div class="sc-sub">SSD</div></div>
+      </div>
+      <div class="gauge-row">
+        <div class="gauge-card">
+          <div class="gh"><div class="gt">⚙️ CPU Usage</div><div class="gp" id="g-cpu">0%</div></div>
+          <div class="gtrack"><div class="gfill" id="gb-cpu" style="width:0%"></div></div>
+        </div>
+        <div class="gauge-card">
+          <div class="gh"><div class="gt">💾 Memory Usage</div><div class="gp" id="g-mem">0%</div></div>
+          <div class="gtrack"><div class="gfill" id="gb-mem" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="net-grid">
+        <div class="net-card"><div class="nicon up">⬆️</div><div><div class="nlabel">Upload</div><div class="nval" id="s-up">—</div></div></div>
+        <div class="net-card"><div class="nicon dn">⬇️</div><div><div class="nlabel">Download</div><div class="nval" id="s-dn">—</div></div></div>
+      </div>
+    </div>
+
+    <!-- GUILDS -->
+    <div class="page" id="page-guilds">
+      <div class="sec-header">
+        <div><div class="sec-title">🌐 Servidores</div><div class="sec-sub">Apps e servidores vinculados ao bot</div></div>
+        <button class="btn-action" onclick="fetchGuilds()">🔄 Recarregar</button>
+      </div>
+      <div class="guilds-grid" id="guilds-grid">
+        <div class="empty-state" style="grid-column:1/-1"><div class="ei">🌐</div><p>Conecte para ver os servidores</p></div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div class="page" id="page-logs">
+      <div class="sec-header">
+        <div><div class="sec-title">📄 Logs do Bot</div><div class="sec-sub">Saída do terminal em tempo real</div></div>
+        <button class="btn-action" onclick="fetchLogs()">🔄 Atualizar</button>
+      </div>
+      <div class="card"><div class="logs-box" id="logs-box">// Conecte o bot para ver os logs...</div></div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="page" id="page-controls">
+      <div class="sec-header">
+        <div><div class="sec-title">🎛️ Controles</div><div class="sec-sub">Gerencie o ciclo de vida do bot</div></div>
+      </div>
+      <div class="ctrl-grid">
+        <div class="ctrl-card">
+          <div class="ctrl-icon">▶️</div>
+          <div><div class="ctrl-title">Iniciar Bot</div><div class="ctrl-desc">Liga o bot caso esteja parado ou offline.</div></div>
+          <button class="btn-ctrl btn-start" onclick="botAction('start')">▶️ Iniciar</button>
+        </div>
+        <div class="ctrl-card">
+          <div class="ctrl-icon">⏹️</div>
+          <div><div class="ctrl-title">Parar Bot</div><div class="ctrl-desc">Para o processo. Ficará offline até ser reiniciado.</div></div>
+          <button class="btn-ctrl btn-stop" onclick="confirmStop()">⏹️ Parar</button>
+        </div>
+        <div class="ctrl-card">
+          <div class="ctrl-icon">🔄</div>
+          <div><div class="ctrl-title">Reiniciar Bot</div><div class="ctrl-desc">Reinicia o processo. Útil após mudanças nos arquivos.</div></div>
+          <button class="btn-ctrl btn-restart" onclick="botAction('restart')">🔄 Reiniciar</button>
+        </div>
+        <div class="ctrl-card">
+          <div class="ctrl-icon">📊</div>
+          <div><div class="ctrl-title">Forçar Atualização</div><div class="ctrl-desc">Busca manualmente os dados mais recentes do status.</div></div>
+          <button class="btn-ctrl btn-refresh" onclick="fetchAll().then(()=>showToast('✅ Dados atualizados!','ok'))">📊 Atualizar Status</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILES -->
+    <div class="page" id="page-files">
+      <div class="sec-header">
+        <div><div class="sec-title">📁 Gerenciador de Arquivos</div><div class="sec-sub">Navegue, edite, renomeie e exclua arquivos do app</div></div>
+      </div>
+
+      <!-- Breadcrumb -->
+      <div class="breadcrumb" id="breadcrumb">
+        <span class="bc-item last">/ root</span>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="files-toolbar">
+        <div class="files-path" id="files-path-display">/ (raiz do app)</div>
+        <input class="files-search" id="files-search" placeholder="🔍 Filtrar..." oninput="filterFiles(this.value)"/>
+        <button class="btn-file-action btn-fa-new" onclick="promptNewFile()">➕ Novo Arquivo</button>
+        <button class="btn-file-action btn-fa-upload" onclick="triggerUpload()">⬆️ Upload</button>
+        <button class="btn-file-action btn-fa-ref" onclick="fetchFiles()">🔄 Recarregar</button>
+        <input type="file" id="upload-input" style="display:none" multiple onchange="handleUpload(event)"/>
+      </div>
+
+      <!-- Main container -->
+      <div class="files-container">
+        <!-- Left: file list -->
+        <div class="files-panel left">
+          <div class="fp-header">
+            <div class="fp-title">📂 Arquivos</div>
+            <div class="fp-actions">
+              <button class="fp-btn" id="btn-voltar" title="Voltar" onclick="voltarPasta()" style="display:none">← Voltar</button>
+              <button class="fp-btn" title="Novo arquivo" onclick="promptNewFile()">➕</button>
+              <button class="fp-btn" title="Recarregar" onclick="fetchFiles()">🔄</button>
+            </div>
+          </div>
+          <div class="file-list" id="file-list">
+            <div class="empty-state"><div class="ei"><span class="spin">⏳</span></div><p>Carregando arquivos...</p></div>
+          </div>
+        </div>
+
+        <!-- Right: editor -->
+        <div class="files-panel right">
+          <div class="fp-header">
+            <div class="fp-title" id="editor-panel-title">✏️ Editor</div>
+            <div class="fp-actions" id="editor-panel-btns"></div>
+          </div>
+          <div class="editor-wrap">
+            <div class="editor-tabs" id="editor-tabs" style="display:none"></div>
+            <div class="editor-area" id="editor-area">
+              <div class="editor-empty">
+                <div class="ee-icon">📝</div>
+                <p>Selecione um arquivo para editar</p>
+                <p style="opacity:.5;font-size:.65rem">Clique em um arquivo na lista ao lado</p>
+              </div>
+            </div>
+            <div class="editor-footer" id="editor-footer" style="display:none">
+              <div class="ef-info">
+                <span id="ef-name">—</span>
+                <span id="ef-lines">0 linhas</span>
+                <span id="ef-chars">0 chars</span>
+              </div>
+              <div class="ef-actions">
+                <button class="btn-discard" onclick="discardChanges()">↩ Descartar</button>
+                <button class="btn-save" onclick="saveFile()">💾 Salvar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      <!-- Debug panel -->
+      <div id="debug-panel" style="display:none;margin-top:1rem">
+        <div class="card" style="padding:1rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem">
+            <div style="font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--yellow)">⚠️ Debug — JSON raw da API</div>
+            <button class="btn-action" onclick="document.getElementById('debug-panel').style.display='none'" style="font-size:.7rem;padding:.3rem .6rem">✕ Fechar</button>
+          </div>
+          <pre id="debug-raw" style="font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted2);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.8rem;overflow:auto;max-height:240px;white-space:pre-wrap;word-break:break-all">aguardando...</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFO -->
+    <div class="page" id="page-info">
+      <div class="sec-header">
+        <div><div class="sec-title">ℹ️ Informações do App</div><div class="sec-sub">Detalhes completos da aplicação na Discloud</div></div>
+      </div>
+      <div class="card">
+        <div class="info-grid" id="info-grid">
+          <div class="empty-state" style="grid-column:1/-1"><div class="ei">ℹ️</div><p>Conecte para ver as informações</p></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <h3 id="modal-title">Confirmar ação</h3>
+    <p id="modal-body">Tem certeza?</p>
+    <div id="modal-input-wrap" style="display:none">
+      <input class="modal-input" id="modal-input" placeholder=""/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-modal-confirm" id="modal-confirm">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  CONFIGURAÇÕES
+// ══════════════════════════════════════════
+const CFG = {
+  SECRET  : "Crystal Dash 864",
+  TOKEN   : "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6IjEyOTg0NjI5MDg3NzAxNTY1NDQiLCJrZXkiOiJiYTE2ZDhhYWExYzU3OWQ0MjA2OTY5YjA5YTIxIn0.DOHAe305l6z9faAnGUY9fZtlCKbEJbdvXNKErpVAj7I",
+  APP_ID  : "1473511569970303108",
+  PROXY   : "https://corsproxy.io/?url=",
+  BASE    : "https://api.discloud.app/v2",
+  INTERVAL: 20000
+};
+
+let _timer=null, _connected=false;
+
+// ══════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════
+function doLogin(){
+  const v=document.getElementById("pw").value;
+  if(v===CFG.SECRET){
+    document.getElementById("login-screen").style.display="none";
+    document.getElementById("app").style.display="block";
+    setTimeout(connectBot,400);
+  } else {
+    const e=document.getElementById("lerr");
+    e.style.display="block";
+    document.getElementById("pw").style.borderColor="var(--red)";
+    setTimeout(()=>{e.style.display="none";document.getElementById("pw").style.borderColor="";},3000);
+  }
+}
+function toggleEye(){
+  const i=document.getElementById("pw");
+  const on=i.dataset.pw==="1";
+  i.dataset.pw=on?"0":"1";
+  document.getElementById("eye-btn").textContent=on?"🙈":"👁";
+}
+function logout(){
+  clearInterval(_timer);_connected=false;
+  document.getElementById("app").style.display="none";
+  document.getElementById("login-screen").style.display="flex";
+  document.getElementById("pw").value="";
+}
+
+// ══════════════════════════════════════════
+//  NAVEGAÇÃO
+// ══════════════════════════════════════════
+const TITLES={overview:"📊 Visão Geral",guilds:"🌐 Servidores",logs:"📄 Logs",controls:"🎛️ Controles",files:"📁 Arquivos",info:"ℹ️ Informações"};
+function goPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  const navEl=document.querySelector(`.nav-item[onclick="goPage('${id}')"]`);
+  if(navEl) navEl.classList.add("active");
+  document.getElementById("tb-title").textContent=TITLES[id]||id;
+  if(id==="logs") fetchLogs();
+  if(id==="guilds") fetchGuilds();
+  if(id==="files") fetchFiles();
+}
+
+// ══════════════════════════════════════════
+//  API HELPER
+// ══════════════════════════════════════════
+async function dcFetch(path, opts={}){
+  const url=CFG.PROXY+encodeURIComponent(CFG.BASE+path);
+  const r=await fetch(url,{headers:{"api-token":CFG.TOKEN},...opts});
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return r.json();
+}
+async function dcFetchRaw(path, opts={}){
+  const url=CFG.PROXY+encodeURIComponent(CFG.BASE+path);
+  const r=await fetch(url,{headers:{"api-token":CFG.TOKEN},...opts});
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return r;
+}
+
+// ══════════════════════════════════════════
+//  CONECTAR / FETCH ALL
+// ══════════════════════════════════════════
+async function connectBot(){
+  showToast("🔌 Conectando à Discloud...","info");
+  await fetchAll();
+  if(_connected){
+    clearInterval(_timer);
+    _timer=setInterval(fetchAll,CFG.INTERVAL);
+    showToast("✅ Conectado! Atualiza a cada "+(CFG.INTERVAL/1000)+"s","ok");
+    fetchGuilds();
+  }
+}
+async function fetchAll(){
+  try{
+    const [sr,ir]=await Promise.all([
+      dcFetch(`/app/${CFG.APP_ID}/status`),
+      dcFetch(`/app/${CFG.APP_ID}`)
+    ]);
+    const st=sr?.apps, info=ir?.apps;
+    if(!st){ showToast("Resposta inválida da API","err"); return; }
+    _connected=true;
+    setPulse("on");
+    renderStatus(st);
+    if(info) renderInfo(info);
+    document.getElementById("last-upd").textContent="atualizado "+new Date().toLocaleTimeString("pt-BR");
+  }catch(e){
+    setPulse("err");
+    showToast("❌ "+e.message,"err");
+    document.getElementById("last-upd").textContent="erro — "+new Date().toLocaleTimeString("pt-BR");
+  }
+}
+
+function renderStatus(st){
+  const on=["online","Online","running","Running"].includes(st.container);
+  const badge=on?`<span class="badge badge-on">● Online</span>`:`<span class="badge badge-off">● Offline</span>`;
+  document.getElementById("s-status").innerHTML=badge;
+  document.getElementById("header-status").innerHTML=badge;
+  document.getElementById("sb-dot").className="sbc-dot "+(on?"on":"off");
+  const cpuR=st.cpu||"0%", cpuN=parseFloat(cpuR)||0;
+  set("s-cpu",cpuR); setBar("gb-cpu","g-cpu",cpuN);
+  const mU=st.memory?.using||st.memory||"—", mA=st.memory?.available||"—";
+  set("s-mem",mU); set("s-mem-sub","de "+mA+" disponível");
+  let mPct=0;
+  if(st.memory?.using&&st.memory?.available){
+    const u=parseSize(st.memory.using),a=parseSize(st.memory.available);
+    if(a>0) mPct=Math.min(u/a*100,100);
+  }
+  setBar("gb-mem","g-mem",mPct);
+  set("s-ssd",st.ssd||"—");
+  set("s-up",st.netIO?.up||st.net?.upload||"—");
+  set("s-dn",st.netIO?.down||st.net?.download||"—");
+}
+function renderInfo(info){
+  const name=info.name||"Bot";
+  set("sb-name",name); set("bot-name-header",name);
+  const fields=[
+    ["App ID",info.id],["Nome",info.name],["Linguagem",info.lang],
+    ["Arquivo principal",info.mainFile],["RAM alocada",info.ram?info.ram+" MB":null],
+    ["Auto Restart",info.autoRestart!=null?(info.autoRestart?"✅ Ativo":"❌ Inativo"):null],
+    ["Auto Deploy",info.autoDeployGit!=null?(info.autoDeployGit?"✅ Ativo":"❌ Inativo"):null],
+    ["Versão",info.version||null],["Região",info.region||null],
+  ];
+  document.getElementById("info-grid").innerHTML=fields.filter(f=>f[1]!=null).map(([k,v])=>
+    `<div class="info-row"><div class="ik">${k}</div><div class="iv">${v}</div></div>`
+  ).join("");
+}
+
+// ══════════════════════════════════════════
+//  GUILDS
+// ══════════════════════════════════════════
+async function fetchGuilds(){
+  const grid=document.getElementById("guilds-grid");
+  grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="ei"><span class="spin">⏳</span></div><p>Carregando...</p></div>`;
+  try{
+    let guilds=[];
+    try{
+      const r=await dcFetch(`/user`);
+      const appList=r?.user?.apps||r?.apps||[];
+      if(Array.isArray(appList)&&appList.length){
+        guilds=appList.map(a=>({id:a.id||a,name:a.name||a,lang:a.lang||null,icon:null}));
+      }
+    }catch{}
+    if(!guilds.length){
+      const r=await dcFetch(`/app/${CFG.APP_ID}`);
+      const info=r?.apps;
+      guilds=[{id:info?.id||CFG.APP_ID,name:info?.name||"Bot Principal",lang:info?.lang||null,icon:null}];
+    }
+    set("guild-count",guilds.length);
+    grid.innerHTML=guilds.map(g=>`
+      <div class="guild-card">
+        <div class="guild-icon-wrap">🤖</div>
+        <div class="guild-name">${g.name}</div>
+        <div class="guild-id">${g.id}</div>
+        ${g.lang?`<div style="font-size:.68rem;color:var(--muted2);background:var(--s3);padding:.2rem .65rem;border-radius:20px;border:1px solid var(--border)">${g.lang}</div>`:""}
+      </div>`).join("");
+  }catch(e){
+    grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="ei">❌</div><p>${e.message}</p></div>`;
+  }
+}
+
+// ══════════════════════════════════════════
+//  LOGS
+// ══════════════════════════════════════════
+async function fetchLogs(){
+  if(!_connected){showToast("Conecte o bot primeiro!","err");return;}
+  const box=document.getElementById("logs-box");
+  box.textContent="// Carregando logs...";
+  try{
+    const r=await dcFetch(`/app/${CFG.APP_ID}/logs`);
+    const logs=r?.apps?.terminal?.small||r?.apps?.terminal?.big||"// Sem logs disponíveis.";
+    box.textContent=logs;
+    box.scrollTop=box.scrollHeight;
+  }catch(e){ box.textContent="// Erro: "+e.message; }
+}
+
+// ══════════════════════════════════════════
+//  CONTROLES
+// ══════════════════════════════════════════
+async function botAction(action){
+  if(!_connected){showToast("Conecte o bot primeiro!","err");return;}
+  const labels={start:"Iniciando",stop:"Parando",restart:"Reiniciando"};
+  showToast(`⏳ ${labels[action]||action} o bot...`,"info");
+  try{
+    const url=CFG.PROXY+encodeURIComponent(`${CFG.BASE}/app/${CFG.APP_ID}/${action}`);
+    const r=await fetch(url,{method:"PUT",headers:{"api-token":CFG.TOKEN}});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    showToast(`✅ Bot ${action} com sucesso!`,"ok");
+    setTimeout(fetchAll,3000);
+  }catch(e){ showToast("❌ Erro: "+e.message,"err"); }
+}
+function confirmStop(){
+  showModal("⏹️ Parar o Bot","Tem certeza que deseja parar o bot? Ele ficará offline.",null,()=>botAction("stop"),"Parar","danger");
+}
+
+// ══════════════════════════════════════════
+//  FILES — STATE
+// ══════════════════════════════════════════
+let _files=[];
+let _rootPath="";
+let _currentPath="";
+let _openTabs={};
+let _activeTab=null;
+let _folderCache={};   // {path: {files:[], ts: timestamp}}
+const CACHE_TTL=30000; // 30 segundos
+
+function fileExt(name){ return name.split(".").pop().toLowerCase(); }
+function fileIcon(name){
+  const e=fileExt(name);
+  const m={js:"🟨",ts:"🔷",json:"📋",md:"📝",txt:"📄",env:"🔐",py:"🐍",
+           sh:"⚙️",html:"🌐",css:"🎨",png:"🖼️",jpg:"🖼️",jpeg:"🖼️",gif:"🖼️",
+           zip:"📦",rar:"📦","7z":"📦",lock:"🔒",yml:"⚙️",yaml:"⚙️",xml:"📄",
+           toml:"⚙️",sql:"🗄️",log:"📃"};
+  return m[e]||"📄";
+}
+function isEditable(name){
+  const e=fileExt(name);
+  return ["js","ts","json","md","txt","env","py","sh","html","css","yml","yaml","xml","toml","sql","log","cfg","ini","conf","gitignore","npmrc","prettierrc","eslintrc"].includes(e)||!name.includes(".");
+}
+function formatBytes(b){
+  if(!b||b===0) return "—";
+  if(b<1024) return b+" B";
+  if(b<1048576) return (b/1024).toFixed(1)+" KB";
+  return (b/1048576).toFixed(1)+" MB";
+}
+
+// ══════════════════════════════════════════
+//  FILES — FETCH com debug e fallback de proxy
+// ══════════════════════════════════════════
+
+// ══════════════════════════════════════════
+//  FILES — FETCH com debug e fallback de proxy
+// ══════════════════════════════════════════
+
+// Estratégias de proxy — algumas passam headers, outras não
+// Estratégia 1: token no header (como já funciona para /status)
+// Estratégia 2: token embutido na URL como query param
+async function dcFetchWithFallback(path){
+  const dbg=document.getElementById("debug-raw");
+  const fullUrl=CFG.BASE+path;
+  let logs=`→ ${fullUrl}\n\n`;
+  if(dbg) dbg.textContent=logs;
+
+  // Tenta cada estratégia em ordem
+  const estrategias=[
+    // 1) allorigins /get — encapsula response em {contents:"..."}, não trunca
+    async()=>{
+      const u="https://api.allorigins.win/get?url="+encodeURIComponent(fullUrl);
+      const r=await fetch(u,{headers:{"api-token":CFG.TOKEN}});
+      if(!r.ok) throw new Error("allorigins HTTP "+r.status);
+      const j=await r.json();
+      if(!j?.contents) throw new Error("allorigins sem contents");
+      logs+=`[allorigins/get] 200 OK\n${j.contents.substring(0,2000)}\n\n`;
+      if(dbg) dbg.textContent=logs;
+      return JSON.parse(j.contents);
+    },
+    // 2) corsproxy com header
+    async()=>{
+      const u="https://corsproxy.io/?url="+encodeURIComponent(fullUrl);
+      const r=await fetch(u,{headers:{"api-token":CFG.TOKEN}});
+      const text=await r.text();
+      logs+=`[corsproxy/header] HTTP ${r.status}\n${text.substring(0,2000)}\n\n`;
+      if(dbg) dbg.textContent=logs;
+      if(!r.ok) throw new Error("corsproxy HTTP "+r.status);
+      return JSON.parse(text);
+    },
+    // 3) cors-anywhere
+    async()=>{
+      const u="https://cors-anywhere.herokuapp.com/"+fullUrl;
+      const r=await fetch(u,{headers:{"api-token":CFG.TOKEN,"x-requested-with":"XMLHttpRequest"}});
+      const text=await r.text();
+      logs+=`[cors-anywhere] HTTP ${r.status}\n${text.substring(0,2000)}\n\n`;
+      if(dbg) dbg.textContent=logs;
+      if(!r.ok) throw new Error("cors-anywhere HTTP "+r.status);
+      return JSON.parse(text);
+    },
+  ];
+
+  for(const fn of estrategias){
+    try{
+      const json=await fn();
+      console.log("✅ RESPONSE COMPLETO:", json);
+      return json;
+    }catch(e){
+      logs+=`  ⚠️ ${e.message}\n\n`;
+      if(dbg) dbg.textContent=logs;
+    }
+  }
+  throw new Error("Todos os proxies falharam — veja debug ▼");
+}
+
+async function fetchFiles(silent=false){
+  if(!_connected){showToast("Conecte o bot primeiro!","err");return;}
+  const list=document.getElementById("file-list");
+
+  // mostra cache imediatamente se disponível
+  const cached=_folderCache[_currentPath];
+  if(cached && (Date.now()-cached.ts)<CACHE_TTL){
+    _files=cached.files;
+    renderFileList(_files);
+    updateBreadcrumb();
+    // atualiza em background silenciosamente
+    _fetchFilesFromAPI(true);
+    return;
+  }
+
+  if(!silent){
+    list.innerHTML=`<div class="empty-state"><div class="ei"><span class="spin">⏳</span></div><p>Carregando...</p></div>`;
+  }
+  await _fetchFilesFromAPI(false);
+}
+
+async function _fetchFilesFromAPI(background=false){
+  const list=document.getElementById("file-list");
+  if(!background){
+    document.getElementById("debug-panel").style.display="block";
+    document.getElementById("debug-raw").textContent="Buscando...";
+  }
+
+  try{
+    let r=null;
+    if(_currentPath){
+      r=await dcFetchWithFallback(`/app/${CFG.APP_ID}/explorer?cPath=${encodeURIComponent(_currentPath)}`);
+    } else {
+      for(const p of ["/home/user_discloud","/home/discloud","/app","/home"]){
+        try{
+          r=await dcFetchWithFallback(`/app/${CFG.APP_ID}/explorer?cPath=${encodeURIComponent(p)}`);
+          if(r?.status==="ok") break;
+          r=null;
+        }catch(_){ r=null; }
+      }
+      if(!r) throw new Error("Não foi possível listar — veja debug");
+    }
+
+    if(r?.path){ _currentPath=r.path; }
+
+    let raw=r?.dir||{};
+    let files=[];
+    if(typeof raw==="object" && !Array.isArray(raw)){
+      const keys=Object.keys(raw);
+      if(keys.length===1){
+        const firstVal=raw[keys[0]];
+        const isWrapper=firstVal && typeof firstVal==="object"
+          && !("name" in firstVal) && !("type" in firstVal) && !("size" in firstVal);
+        if(isWrapper){
+          if(!_rootPath) _rootPath=_currentPath;
+          raw=firstVal;
+        }
+      }
+      files=Object.values(raw)
+        .filter(v=>v && typeof v==="object" && v.name)
+        .map(m=>({name:m.name, type:m.type||"file", size:m.size||0, date:m.date||""}));
+    }
+
+    // salva no cache
+    _folderCache[_currentPath]={files, ts:Date.now()};
+
+    // pré-carrega subpastas em background (sem bloquear UI)
+    files.filter(f=>isFolder(f)).forEach(f=>{
+      const subPath=_currentPath.replace(/\/+$/,"")+"/"+f.name;
+      if(!_folderCache[subPath]){
+        setTimeout(()=>_prefetchFolder(subPath), 200);
+      }
+    });
+
+    _files=files;
+    if(!background){
+      const dbg=document.getElementById("debug-raw");
+      if(dbg) dbg.textContent+=`\n\n✅ currentPath="${_currentPath}"\nrootPath="${_rootPath}"\narquivos: ${_files.length}`;
+    }
+    renderFileList(_files);
+    updateBreadcrumb();
+  }catch(e){
+    if(!background){
+      list.innerHTML=`<div class="empty-state"><div class="ei">❌</div><p>${e.message}</p></div>`;
+      showToast("❌ "+e.message,"err");
+    }
+  }
+}
+
+// pré-busca silenciosa de subpasta
+async function _prefetchFolder(path){
+  try{
+    const r=await dcFetchWithFallback(`/app/${CFG.APP_ID}/explorer?cPath=${encodeURIComponent(path)}`);
+    if(r?.status!=="ok") return;
+    let raw=r?.dir||{};
+    if(typeof raw==="object"&&!Array.isArray(raw)){
+      const files=Object.values(raw).filter(v=>v&&typeof v==="object"&&v.name)
+        .map(m=>({name:m.name,type:m.type||"file",size:m.size||0,date:m.date||""}));
+      _folderCache[path]={files,ts:Date.now()};
+    }
+  }catch(_){}
+}
+
+function renderFileList(files){
+  const list=document.getElementById("file-list");
+  if(!files||!files.length){
+    list.innerHTML=`<div class="empty-state"><div class="ei">📂</div><p>Pasta vazia</p></div>`;
+    return;
+  }
+
+  const sorted=[...files].sort((a,b)=>{
+    const aDir=isFolder(a), bDir=isFolder(b);
+    if(aDir&&!bDir) return -1; if(!aDir&&bDir) return 1;
+    return (a.name||"").localeCompare(b.name||"");
+  });
+
+  list.innerHTML=sorted.map(f=>{
+    const dir=isFolder(f);
+    const icon=dir?"📂":fileIcon(f.name);
+    const info=dir?"":formatBytes(f.size||0);
+    const fullPath=_currentPath.replace(/\/+$/,"")+"/"+f.name;
+    return `<div class="file-item${dir?" folder":""}"
+      data-name="${f.name.replace(/"/g,'&quot;')}"
+      data-path="${fullPath.replace(/"/g,'&quot;')}"
+      data-type="${dir?"dir":"file"}">
+      <div class="file-icon">${icon}</div>
+      <div class="file-meta">
+        <div class="file-name">${f.name}</div>
+        <div class="file-size">${info||f.date||""}</div>
+      </div>
+      <div class="file-opts">
+        ${dir?"":`<button class="fo-btn fo-open" title="Abrir">✏️</button>`}
+        <button class="fo-btn fo-rename" title="Renomear">📝</button>
+        <button class="fo-btn del fo-delete" title="Excluir">🗑️</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  list.querySelectorAll(".file-item").forEach(el=>{
+    const name=el.dataset.name, path=el.dataset.path, isDir=el.dataset.type==="dir";
+    el.addEventListener("click",()=>{ isDir?enterFolder(path,name):openFile(name,path); });
+    el.querySelector(".fo-rename")?.addEventListener("click",e=>{ e.stopPropagation(); promptRename(name,path); });
+    el.querySelector(".fo-delete")?.addEventListener("click",e=>{ e.stopPropagation(); confirmDelete(name,path); });
+    el.querySelector(".fo-open")?.addEventListener("click",e=>{ e.stopPropagation(); openFile(name,path); });
+  });
+}
+
+// pasta se: type é directory/dir, OU não tem extensão E size é 0 ou null
+function isFolder(f){
+  if(!f) return false;
+  const t=(f.type||"").toLowerCase();
+  if(t==="directory"||t==="dir") return true;
+  if(t==="file") return false;
+  // sem type explícito: sem extensão = pasta
+  return !f.name.includes(".");
+}
+
+function filterFiles(query){
+  document.querySelectorAll("#file-list .file-item").forEach(el=>{
+    el.style.display=(el.dataset.name||"").toLowerCase().includes(query.toLowerCase())?"":"none";
+  });
+}
+
+function voltarPasta(){
+  if(!_currentPath||_currentPath===_rootPath) return;
+  const parent=_currentPath.replace(/\/[^/]+\/?$/,"");
+  _currentPath=parent||_rootPath;
+  fetchFiles();
+}
+
+function enterFolder(path,name){
+  _currentPath=path;
+  fetchFiles();
+}
+
+function updateBreadcrumb(){
+  const bc=document.getElementById("breadcrumb");
+  document.getElementById("files-path-display").textContent=_currentPath||"(raiz)";
+
+  // mostra/esconde botão voltar
+  const btnV=document.getElementById("btn-voltar");
+  if(btnV) btnV.style.display=(_currentPath&&_currentPath!==_rootPath)?"flex":"none";
+
+  // monta breadcrumb relativo à rootPath
+  const rel=_rootPath?_currentPath.replace(_rootPath,""):_currentPath;
+  const parts=rel.replace(/^\/+/,"").replace(/\/+$/,"").split("/").filter(Boolean);
+
+  let html=`<span class="bc-item" onclick="goRoot()">🏠 raiz</span>`;
+  let built=_rootPath||"";
+  parts.forEach((p,i)=>{
+    built+="/"+p;
+    const snap=built;
+    const isLast=i===parts.length-1;
+    html+=`<span class="bc-sep">/</span><span class="bc-item${isLast?" last":""}" onclick="enterFolder('${snap}','${p}')">${p}</span>`;
+  });
+  bc.innerHTML=html;
+}
+
+function goRoot(){
+  _currentPath=_rootPath||"";
+  fetchFiles();
+}
+
+// ══════════════════════════════════════════
+//  FILES — OPEN / EDITOR
+// ══════════════════════════════════════════
+async function openFile(name,path){
+  if(!isEditable(name)){showToast("⚠️ Tipo não suportado para edição","warn");return;}
+  if(_openTabs[name]){setActiveTab(name);return;}
+  showToast(`📂 Abrindo ${name}...`,"info");
+  const dbg=document.getElementById("debug-raw");
+  if(dbg){document.getElementById("debug-panel").style.display="block"; dbg.textContent+=`\n[openFile] cPath="${path}"\n`;}
+  try{
+    const r=await dcFetchWithFallback(`/app/${CFG.APP_ID}/explorer/open?cPath=${encodeURIComponent(path)}`);
+    const content=r?.content??"";
+    _openTabs[name]={content,original:content,modified:false,path};
+    setActiveTab(name); renderTabs(); renderEditor();
+    showToast(`✅ ${name} aberto`,"ok");
+  }catch(e){
+    showToast("❌ Erro ao abrir: "+e.message,"err");
+  }
+}
+
+function setActiveTab(name){
+  _activeTab=name;
+  renderTabs();
+  renderEditor();
+}
+
+function renderTabs(){
+  const tabsEl=document.getElementById("editor-tabs");
+  const tabs=Object.keys(_openTabs);
+  if(!tabs.length){tabsEl.style.display="none";return;}
+  tabsEl.style.display="flex";
+  tabsEl.innerHTML=tabs.map(name=>`
+    <div class="etab${name===_activeTab?" active":""}${_openTabs[name].modified?" modified":""}" onclick="setActiveTab('${name}')">
+      <span>${fileIcon(name)}</span>
+      <span>${name}</span>
+      <button class="etab-close" onclick="event.stopPropagation();closeTab('${name}')">✕</button>
+    </div>`).join("");
+}
+
+function closeTab(name){
+  if(_openTabs[name]?.modified){
+    showModal("⚠️ Fechar sem salvar","O arquivo "+name+" tem alterações não salvas. Deseja fechar mesmo assim?",null,()=>{
+      delete _openTabs[name];
+      if(_activeTab===name){
+        const tabs=Object.keys(_openTabs);
+        _activeTab=tabs.length?tabs[tabs.length-1]:null;
+      }
+      renderTabs(); renderEditor();
+    },"Fechar","danger");
+    return;
+  }
+  delete _openTabs[name];
+  if(_activeTab===name){
+    const tabs=Object.keys(_openTabs);
+    _activeTab=tabs.length?tabs[tabs.length-1]:null;
+  }
+  renderTabs(); renderEditor();
+}
+
+function renderEditor(){
+  const area=document.getElementById("editor-area");
+  const footer=document.getElementById("editor-footer");
+  const panelBtns=document.getElementById("editor-panel-btns");
+  const panelTitle=document.getElementById("editor-panel-title");
+  if(!_activeTab||!_openTabs[_activeTab]){
+    area.innerHTML=`<div class="editor-empty"><div class="ee-icon">📝</div><p>Selecione um arquivo para editar</p><p style="opacity:.5;font-size:.65rem">Clique em um arquivo na lista ao lado</p></div>`;
+    footer.style.display="none";
+    panelBtns.innerHTML="";
+    panelTitle.textContent="✏️ Editor";
+    return;
+  }
+  const tab=_openTabs[_activeTab];
+  panelTitle.textContent=`✏️ ${_activeTab}${tab.modified?" •":""}`;
+  panelBtns.innerHTML=`<button class="fp-btn" title="Salvar (Ctrl+S)" onclick="saveFile()">💾</button>
+    <button class="fp-btn danger" title="Fechar" onclick="closeTab('${_activeTab}')">✕</button>`;
+  area.innerHTML=`<textarea class="code-editor" id="code-editor" spellcheck="false">${escHtml(tab.content)}</textarea>`;
+  footer.style.display="flex";
+  const ta=document.getElementById("code-editor");
+  updateEditorInfo(tab.content);
+  ta.addEventListener("input",()=>{
+    tab.content=ta.value;
+    tab.modified=tab.content!==tab.original;
+    updateEditorInfo(ta.value);
+    panelTitle.textContent=`✏️ ${_activeTab}${tab.modified?" •":""}`;
+    renderTabs();
+  });
+  ta.addEventListener("keydown",e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key==="s"){e.preventDefault();saveFile();}
+    if(e.key==="Tab"){
+      e.preventDefault();
+      const s=ta.selectionStart,end=ta.selectionEnd;
+      ta.value=ta.value.substring(0,s)+"  "+ta.value.substring(end);
+      ta.selectionStart=ta.selectionEnd=s+2;
+      ta.dispatchEvent(new Event("input"));
+    }
+  });
+}
+
+function updateEditorInfo(content){
+  const lines=content.split("\n").length;
+  set("ef-name",_activeTab||"—");
+  set("ef-lines",lines+" linha"+(lines!==1?"s":""));
+  set("ef-chars",content.length+" chars");
+}
+
+function discardChanges(){
+  if(!_activeTab) return;
+  const tab=_openTabs[_activeTab];
+  if(!tab.modified){showToast("Nenhuma alteração para descartar","info");return;}
+  tab.content=tab.original;
+  tab.modified=false;
+  renderEditor(); renderTabs();
+  showToast("↩ Alterações descartadas","warn");
+}
+
+// ══════════════════════════════════════════
+//  FILES — SAVE  (PUT /explorer/edit)
+// ══════════════════════════════════════════
+async function saveFile(){
+  if(!_activeTab) return;
+  const tab=_openTabs[_activeTab];
+  showToast(`💾 Salvando ${_activeTab}...`,"info");
+  try{
+    // endpoint real: PUT /app/{id}/explorer/edit  body: {fileContent, cPath}
+    const url=CFG.PROXY+encodeURIComponent(`${CFG.BASE}/app/${CFG.APP_ID}/explorer/edit`);
+    const r=await fetch(url,{
+      method:"PUT",
+      headers:{"api-token":CFG.TOKEN,"Content-Type":"application/json"},
+      body:JSON.stringify({fileContent:tab.content, cPath:tab.path})
+    });
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    tab.original=tab.content;
+    tab.modified=false;
+    renderEditor(); renderTabs();
+    delete _folderCache[_currentPath]; // invalida cache
+    showToast(`✅ ${_activeTab} salvo com sucesso!`,"ok");
+  }catch(e){
+    showToast("❌ Erro ao salvar: "+e.message,"err");
+  }
+}
+
+// ══════════════════════════════════════════
+//  FILES — RENAME  (via exec: mv oldPath newPath)
+// ══════════════════════════════════════════
+function promptRename(name,path){
+  showModal(
+    "✏️ Renomear",
+    `Novo nome para <strong>${name}</strong>:`,
+    name,
+    async(newName)=>{
+      if(!newName||newName===name){showToast("Nome não alterado","info");return;}
+      const dir=path.substring(0,path.lastIndexOf("/"));
+      const newPath=dir+"/"+newName;
+      showToast(`⏳ Renomeando para ${newName}...`,"info");
+      try{
+        // usa o endpoint exec para rodar mv dentro do container
+        const url=CFG.PROXY+encodeURIComponent(`${CFG.BASE}/app/${CFG.APP_ID}/exec`);
+        const r=await fetch(url,{
+          method:"PUT",
+          headers:{"api-token":CFG.TOKEN,"Content-Type":"application/json"},
+          body:JSON.stringify({cmd:`mv "${path}" "${newPath}"`})
+        });
+        if(!r.ok) throw new Error("HTTP "+r.status);
+        const res=await r.json();
+        if(res?.exec?.exitCode!==0&&res?.exec?.stderr){
+          throw new Error(res.exec.stderr);
+        }
+        showToast(`✅ Renomeado para ${newName}!`,"ok");
+        if(_openTabs[name]){
+          _openTabs[newName]={..._openTabs[name],path:newPath};
+          delete _openTabs[name];
+          if(_activeTab===name) _activeTab=newName;
+          renderTabs(); renderEditor();
+        }
+        fetchFiles();
+      }catch(e){ showToast("❌ Erro ao renomear: "+e.message,"err"); }
+    },
+    "Renomear","ok"
+  );
+}
+
+// ══════════════════════════════════════════
+//  FILES — DELETE  (via exec: rm -rf path)
+// ══════════════════════════════════════════
+function confirmDelete(name,path){
+  showModal(
+    "🗑️ Excluir",
+    `Tem certeza que deseja excluir <strong>${name}</strong>? Esta ação é irreversível.`,
+    null,
+    async()=>{
+      showToast(`⏳ Excluindo ${name}...`,"info");
+      try{
+        const url=CFG.PROXY+encodeURIComponent(`${CFG.BASE}/app/${CFG.APP_ID}/exec`);
+        const r=await fetch(url,{
+          method:"PUT",
+          headers:{"api-token":CFG.TOKEN,"Content-Type":"application/json"},
+          body:JSON.stringify({cmd:`rm -rf "${path}"`})
+        });
+        if(!r.ok) throw new Error("HTTP "+r.status);
+        showToast(`✅ ${name} excluído!`,"ok");
+        if(_openTabs[name]){ delete _openTabs[name]; if(_activeTab===name) _activeTab=null; renderTabs(); renderEditor(); }
+        delete _folderCache[_currentPath];
+        fetchFiles();
+      }catch(e){ showToast("❌ Erro ao excluir: "+e.message,"err"); }
+    },
+    "Excluir","danger"
+  );
+}
+
+// ══════════════════════════════════════════
+//  FILES — NEW FILE  (POST /explorer)
+// ══════════════════════════════════════════
+function promptNewFile(){
+  showModal(
+    "➕ Novo Arquivo",
+    "Digite o nome do novo arquivo (ex: index.js, config.json):",
+    "",
+    async(name)=>{
+      if(!name){showToast("Nome inválido","err");return;}
+      const fullPath=_currentPath.replace(/\/+$/,"")+"/"+name;
+      showToast(`⏳ Criando ${name}...`,"info");
+      try{
+        const url=CFG.PROXY+encodeURIComponent(`${CFG.BASE}/app/${CFG.APP_ID}/explorer`);
+        const r=await fetch(url,{
+          method:"POST",
+          headers:{"api-token":CFG.TOKEN,"Content-Type":"application/json"},
+          body:JSON.stringify({typeFile:"file", cPath:fullPath})
+        });
+        if(!r.ok) throw new Error("HTTP "+r.status);
+        showToast(`✅ ${name} criado!`,"ok");
+        delete _folderCache[_currentPath];
+        fetchFiles();
+        _openTabs[name]={content:"",original:"",modified:false,path:fullPath};
+        setActiveTab(name); renderTabs(); renderEditor();
+      }catch(e){ showToast("❌ Erro ao criar: "+e.message,"err"); }
+    },
+    "Criar","ok"
+  );
+}
+
+// ══════════════════════════════════════════
+//  FILES — UPLOAD (cria arquivo via exec + base64)
+// ══════════════════════════════════════════
+function triggerUpload(){ document.getElementById("upload-input").click(); }
+async function handleUpload(e){
+  const files=[...e.target.files];
+  if(!files.length) return;
+  showToast(`⬆️ Enviando ${files.length} arquivo(s) via editor...`,"info");
+  let ok=0,fail=0;
+  for(const file of files){
+    try{
+      // lê o conteúdo como texto
+      const text=await file.text();
+      const fullPath=_currentPath.replace(/\/+$/,"")+"/"+file.name;
+      // cria o arquivo (POST /explorer) e depois edita com o conteúdo
+      const urlCreate=CFG.PROXY+encodeURIComponent(`${CFG.BASE}/app/${CFG.APP_ID}/explorer`);
+      await fetch(urlCreate,{method:"POST",headers:{"api-token":CFG.TOKEN,"Content-Type":"application/json"},body:JSON.stringify({typeFile:"file",cPath:fullPath})});
+      const urlEdit=CFG.PROXY+encodeURIComponent(`${CFG.BASE}/app/${CFG.APP_ID}/explorer/edit`);
+      const r=await fetch(urlEdit,{method:"PUT",headers:{"api-token":CFG.TOKEN,"Content-Type":"application/json"},body:JSON.stringify({fileContent:text,cPath:fullPath})});
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      ok++;
+    }catch(err){ fail++; console.error(err); }
+  }
+  if(ok) showToast(`✅ ${ok} arquivo(s) enviado(s)!`,"ok");
+  if(fail) showToast(`❌ ${fail} arquivo(s) falharam`,"err");
+  document.getElementById("upload-input").value="";
+  fetchFiles();
+}
+
+// inicializa path como vazio para a API usar o workDir padrão do app
+
+// ══════════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════════
+function showModal(title, body, inputDefault, onConfirm, confirmLabel="Confirmar", confirmStyle="danger"){
+  const inputWrap=document.getElementById("modal-input-wrap");
+  const inputEl=document.getElementById("modal-input");
+  const confirmBtn=document.getElementById("modal-confirm");
+  set("modal-title",title);
+  document.getElementById("modal-body").innerHTML=body;
+  if(inputDefault!==null&&inputDefault!==undefined){
+    inputWrap.style.display="block";
+    inputEl.value=inputDefault||"";
+    setTimeout(()=>inputEl.focus(),100);
+    confirmBtn.onclick=()=>{closeModal();onConfirm(inputEl.value.trim());};
+    inputEl.onkeydown=(e)=>{if(e.key==="Enter"){closeModal();onConfirm(inputEl.value.trim());}};
+  } else {
+    inputWrap.style.display="none";
+    confirmBtn.onclick=()=>{closeModal();onConfirm();};
+  }
+  confirmBtn.textContent=confirmLabel;
+  confirmBtn.style.background=confirmStyle==="danger"?"var(--red)":"var(--accentg)";
+  document.getElementById("modal-bg").classList.add("open");
+}
+function closeModal(){ document.getElementById("modal-bg").classList.remove("open"); }
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function set(id,val){ const el=document.getElementById(id); if(el) el.textContent=val; }
+function setPulse(st){ document.getElementById("pulse").className="pulse-dot "+(st==="on"?"on":st==="err"?"err":""); }
+function setBar(barId,pctId,pct){
+  const bar=document.getElementById(barId); if(!bar) return;
+  bar.style.width=pct+"%";
+  bar.className="gfill"+(pct>=90?" danger":pct>=70?" warn":"");
+  document.getElementById(pctId).textContent=pct.toFixed(1)+"%";
+}
+function parseSize(s){
+  if(!s) return 0; const n=parseFloat(s);
+  if(s.includes("GB")) return n*1024;
+  if(s.includes("KB")) return n/1024;
+  return n;
+}
+function escHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+let _tt=null;
+function showToast(msg,type="info"){
+  const t=document.getElementById("toast");
+  const icons={ok:"✅",err:"❌",warn:"⚠️",info:"ℹ️"};
+  t.innerHTML=`<span>${icons[type]}</span><span>${msg}</span>`;
+  t.className="toast "+type+" show";
+  clearTimeout(_tt);
+  _tt=setTimeout(()=>t.className="toast",4000);
+}
+
+window.onload=()=>document.getElementById("pw").focus();
+</script>
+</body>
+</html>
